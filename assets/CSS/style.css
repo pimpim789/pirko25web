@@ -246,3 +246,44 @@ fieldset {
   color: var(--primary-hover);
   transform: scale(1.1);
 }
+
+/* Стилі для лоадера / спінера */
+.loader-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+  grid-column: 1 / -1; /* Щоб спінер розтягувався на всю ширину сітки */
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid var(--primary-color);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 10px;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* Клас для приховування елементів */
+.hidden {
+  display: none !important;
+}
+
+.error {
+  color: #dc2626;
+  text-align: center;
+  grid-column: 1 / -1;
+  font-weight: 600;
+}
