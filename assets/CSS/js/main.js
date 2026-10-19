@@ -1,43 +1,39 @@
 
-const projects = [
-    {
-        id: 1,
-        title: "Сайт-портфоліо",
-        description: "Мій особистий сайт, створений за допомогою HTML та CSS.",
-        category: "web",
-        image: "https://placehold.co/600x400/c8d8e8/1f2937?text=Portfolio"
-    },
-    {
-        id: 2,
-        title: "База даних",
-        description: "Створення та організація бази даних у LibreOffice Base.",
-        category: "database",
-        image: "https://placehold.co/600x400/c8d8e8/1f2937?text=Database"
-    },
-    {
-        id: 3,
-        title: "HTML та CSS",
-        description: "Практика верстки вебсторінок і стилізації елементів.",
-        category: "web",
-        image: "https://placehold.co/600x400/c8d8e8/1f2937?text=HTML+CSS"
-    },
-    {
-        id: 4,
-        title: "Програмування на C++",
-        description: "Навчальні завдання з основ програмування.",
-        category: "programming",
-        image: "https://placehold.co/600x400/c8d8e8/1f2937?text=C%2B%2B"
-    }
-];
+let globalStoreProducts = [];
 
+// Ініціалізація кошика (обраних проєктів)
 let cart = [];
 
-function fetchProjects() {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve(projects);
-    }, 1000);
-  });
+// 2. Функція завантаження даних із реального публічного API
+async function fetchProjects() {
+  try {
+    // Надсилаємо мережевий GET-запит до публічного API (отримуємо 4 навчальні "проєкти/пости")
+    const response = await fetch("https://jsonplaceholder.typicode.com/posts?_limit=4");
+
+    // Перевіряємо чи статус відповіді ОК (200-299)
+    if (!response.ok) {
+      throw new Error(`HTTP помилка: ${response.status}`);
+    }
+
+    // Розпаковуємо тіло відповіді з JSON у масив JavaScript
+    const realProjects = await response.json();
+
+    // Додаємо кожному проєкту красиву картинку-заглушку з твоїм стилем
+    const projectsWithImages = realProjects.map((project, index) => {
+      return {
+        id: project.id,
+        title: project.title.slice(0, 25) + "...", // Обрізаємо заголовок для краси
+        description: project.body.slice(0, 80) + "...", // Обрізаємо текст опису
+        image: `https://placehold.co/600x400/c8d8e8/1f2937?text=Project+${index + 1}`
+      };
+    });
+
+    return projectsWithImages;
+
+  } catch (error) {
+    console.error("Помилка завантаження проєктів:", error.message);
+    throw error;
+  }
 }
 
 async function initShop() {
@@ -46,12 +42,12 @@ async function initShop() {
 
   try {
     if (loader) loader.classList.remove("hidden");
-    
-    const data = await fetchProjects();
+
+    globalStoreProducts = await fetchProjects();
 
     if (loader) loader.classList.add("hidden");
 
-    const htmlString = data
+    const htmlString = globalStoreProducts
       .map((project) => {
         return `
           <article class="project-card">
@@ -70,7 +66,9 @@ async function initShop() {
 
   } catch (error) {
     if (loader) loader.classList.add("hidden");
-    if (container) container.innerHTML = `<p class="error">Помилка завантаження</p>`;
+    if (container) {
+      container.innerHTML = `<p class="error" style="grid-column: 1/-1; text-align: center; color: #dc2626;">Помилка мережі: не вдалося завантажити дані з сервера.</p>`;
+    }
   }
 }
 
@@ -81,7 +79,8 @@ if (container) {
   container.addEventListener("click", (event) => {
     if (event.target.classList.contains("btn-buy")) {
       const productId = Number(event.target.dataset.id);
-      const selectedProject = projects.find((p) => p.id === productId);
+      
+      const selectedProject = globalStoreProducts.find((p) => p.id === productId);
 
       if (selectedProject) {
         addToCart(selectedProject);
@@ -131,11 +130,11 @@ function renderCartItems() {
   cart.forEach((item) => {
     totalCount += item.quantity;
     html += `
-      <div class="cart-item-row">
-        <img src="${item.image}" alt="${item.title}">
+      <div class="cart-item-row" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee;">
+        <img src="${item.image}" alt="${item.title}" style="width: 50px; height: 40px; object-fit: cover; border-radius: 4px;">
         <div style="flex-grow: 1; margin-left: 10px;">
-          <h4 style="margin: 0; font-size: 0.95rem;">${item.title}</h4>
-          <span style="font-size: 0.85rem; color: var(--text-light);">Кількість: ${item.quantity}</span>
+          <h4 style="margin: 0; font-size: 0.90rem;">${item.title}</h4>
+          <span style="font-size: 0.80rem; color: var(--text-light);">Кількість: ${item.quantity}</span>
         </div>
       </div>
     `;
