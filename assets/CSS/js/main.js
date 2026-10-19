@@ -30,8 +30,9 @@ const projects = [
     }
 ];
 
-const container = document.querySelector(".projects-grid");
+let cart = [];
 
+const container = document.querySelector(".projects-grid");
 
 if (container) {
   const htmlString = projects
@@ -41,11 +42,47 @@ if (container) {
             <img src="${project.image}" alt="${project.title}" style="width: 100%; border-radius: 6px; margin-bottom: 12px;">
             <h3>${project.title}</h3>
             <p>${project.description}</p>
-            <a href="#" class="btn" style="margin-top: auto;">Переглянути</a>
+            <button class="btn btn-buy" data-id="${project.id}" style="margin-top: auto; cursor: pointer;">Додати в обране</button>
         </article>
       `;
     })
     .join("");
 
   container.innerHTML = htmlString;
+}
+
+if (container) {
+  container.addEventListener("click", (event) => {
+    if (event.target.classList.contains("btn-buy")) {
+      const productId = Number(event.target.dataset.id);
+
+      const selectedProject = projects.find((p) => p.id === productId);
+
+      if (selectedProject) {
+        addToCart(selectedProject);
+      }
+    }
+  });
+}
+
+function addToCart(project) {
+  const existingItem = cart.find((item) => item.id === project.id);
+
+  if (existingItem) {
+    existingItem.quantity += 1;
+  } else {
+    cart.push({ ...project, quantity: 1 });
+  }
+
+  updateUI();
+}
+
+function calculateTotal() {
+  return cart.reduce((total, item) => total + item.quantity, 0);
+}
+
+function updateUI() {
+  console.log("Поточний кошик (обрані проєкти):", cart);
+  console.log("Загальна кількість вибраного:", calculateTotal());
+  
 }
