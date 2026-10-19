@@ -341,3 +341,44 @@ fieldset {
   object-fit: cover;
   border-radius: 4px;
 }
+
+/* Стилі для зони "Улюбленого" (Dropzone) */
+.favorites-zone {
+  border: 2px dashed var(--primary-color);
+  background-color: #fff;
+  padding: 2rem;
+  border-radius: 10px;
+  min-height: 120px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+/* Підсвітка зони, коли над нею тримають елемент */
+.favorites-zone.drag-over {
+  background-color: #e0e7ff;
+  border-color: var(--primary-hover);
+  transform: scale(1.01);
+}
+
+/* Ефект напівпрозорості для картки, яку зараз тягнуть */
+.project-card.dragging {
+  opacity: 0.4;
+}
+
+/* Стиль для елементів, які впали у зону улюбленого */
+.fav-item-card {
+  background: var(--bg-color);
+  padding: 10px 15px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
