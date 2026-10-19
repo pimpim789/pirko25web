@@ -276,7 +276,7 @@ fieldset {
   }
 }
 
-/* Клас для приховування елементів */
+
 .hidden {
   display: none !important;
 }
@@ -286,4 +286,58 @@ fieldset {
   text-align: center;
   grid-column: 1 / -1;
   font-weight: 600;
+}
+
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5); 
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000; 
+  transition: opacity 0.3s ease;
+}
+
+.modal-window {
+  background: #fff;
+  padding: 2rem;
+  border-radius: 10px;
+  width: 90%;
+  max-width: 500px;
+  max-height: 80vh;
+  overflow-y: auto; 
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+
+.close-btn {
+  background: transparent;
+  border: none;
+  font-size: 2rem;
+  cursor: pointer;
+  color: var(--text-dark);
+  transition: color 0.2s;
+}
+
+.close-btn:hover {
+  color: var(--primary-color);
+}
+
+.cart-item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.cart-item-row img {
+  width: 50px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 4px;
 }

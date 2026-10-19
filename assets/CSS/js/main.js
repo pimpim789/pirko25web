@@ -1,5 +1,4 @@
 
-// 1. Масив об'єктів із твоїми проєктами
 const projects = [
     {
         id: 1,
@@ -31,38 +30,27 @@ const projects = [
     }
 ];
 
-// Ініціалізація кошика
 let cart = [];
 
-// 2. Симуляція сервера за допомогою Promise та затримки 1.5 секунди
 function fetchProjects() {
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve) => {
     setTimeout(() => {
-      // Симулюємо успішну відповідь сервера
       resolve(projects);
-
-      // За бажанням можна перевірити помилку, розкоментувавши рядок нижче:
-      // reject(new Error("Не вдалося підключитися до бази даних"));
-    }, 1500);
+    }, 1000);
   });
 }
 
-// 3. Асинхронний рендеринг та керування UI
 async function initShop() {
   const loader = document.getElementById("loader");
   const container = document.querySelector(".projects-grid");
 
   try {
-    // Показуємо спінер (якщо він раптом був прихований) і очищаємо контейнер (зберігаючи лоадер або формуючи наново)
     if (loader) loader.classList.remove("hidden");
-
-    // Чекаємо 1.5 секунди на "відповідь від сервера"
+    
     const data = await fetchProjects();
 
-    // Сервер відповів успішно — ховаємо спінер
     if (loader) loader.classList.add("hidden");
 
-    // Генеруємо картки проєктів
     const htmlString = data
       .map((project) => {
         return `
@@ -76,22 +64,18 @@ async function initShop() {
       })
       .join("");
 
-    // Вставляємо згенеровані картки у контейнер (додаючи перед ними або замість них)
-    // Якщо хочемо зберегти лоадер у DOM, краще оновлювати весь вміст разом із лоадером або вставляти після нього. 
-    // Найпростіше: якщо лоадер усередині container, то innerHTML перезапише його.
-    container.innerHTML = htmlString;
+    if (container) {
+      container.innerHTML = htmlString;
+    }
 
   } catch (error) {
-    // Обробка помилок сервера
     if (loader) loader.classList.add("hidden");
-    container.innerHTML = `<p class="error">Помилка: ${error.message}</p>`;
+    if (container) container.innerHTML = `<p class="error">Помилка завантаження</p>`;
   }
 }
 
-// Запускаємо асинхронний процес завантаження
 initShop();
 
-// 4. Делегування подій для кнопки "Додати в обране"
 const container = document.querySelector(".projects-grid");
 if (container) {
   container.addEventListener("click", (event) => {
@@ -126,5 +110,59 @@ function updateUI() {
     cartCounter.textContent = totalItems;
   }
 
-  console.log("Поточний кошик:", cart);
+  renderCartItems();
+}
+
+function renderCartItems() {
+  const cartItemsContainer = document.getElementById("cartItemsContainer");
+  const cartTotalSum = document.getElementById("cartTotalSum");
+
+  if (!cartItemsContainer) return;
+
+  if (cart.length === 0) {
+    cartItemsContainer.innerHTML = `<p style="text-align: center; color: var(--text-light);">Кошик порожній.</p>`;
+    if (cartTotalSum) cartTotalSum.textContent = "0";
+    return;
+  }
+
+  let html = "";
+  let totalCount = 0;
+
+  cart.forEach((item) => {
+    totalCount += item.quantity;
+    html += `
+      <div class="cart-item-row">
+        <img src="${item.image}" alt="${item.title}">
+        <div style="flex-grow: 1; margin-left: 10px;">
+          <h4 style="margin: 0; font-size: 0.95rem;">${item.title}</h4>
+          <span style="font-size: 0.85rem; color: var(--text-light);">Кількість: ${item.quantity}</span>
+        </div>
+      </div>
+    `;
+  });
+
+  cartItemsContainer.innerHTML = html;
+  if (cartTotalSum) cartTotalSum.textContent = totalCount;
+}
+
+const cartButton = document.querySelector(".btn-cart");
+const cartOverlay = document.getElementById("cartOverlay");
+const closeBtn = document.getElementById("closeCartBtn");
+
+if (cartButton && cartOverlay && closeBtn) {
+  cartButton.addEventListener("click", (e) => {
+    e.preventDefault();
+    cartOverlay.classList.remove("hidden");
+    renderCartItems();
+  });
+
+  closeBtn.addEventListener("click", () => {
+    cartOverlay.classList.add("hidden");
+  });
+
+  cartOverlay.addEventListener("click", (event) => {
+    if (event.target === cartOverlay) {
+      cartOverlay.classList.add("hidden");
+    }
+  });
 }
