@@ -807,3 +807,66 @@ footer p {
   white-space: pre-wrap;
   word-break: break-word;
 }
+
+/* ===== ЛР №19: стилізація UI-бібліотек (Swiper, Lucide, Toastify) ===== */
+.promo-section {
+  max-width: 1200px;
+  margin: 24px auto 8px;
+  padding: 0 5%;
+}
+
+.promo-swiper {
+  padding: 12px 4px 42px;
+  --swiper-theme-color: var(--accent-color, #2563eb);
+  --swiper-navigation-size: 24px;
+}
+
+.promo-card {
+  position: relative;
+  height: auto;
+  min-height: 155px;
+  padding: 20px;
+  border-radius: 12px;
+  background-color: var(--bg-card, #ffffff);
+  color: var(--text-main, #212529);
+  border: 1px solid var(--border-color, #dee2e6);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+.promo-card p {
+  color: var(--text-muted, #6c757d);
+  font-size: 0.92rem;
+}
+
+.promo-badge {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 999px;
+  background-color: var(--accent-color, #2563eb);
+  color: #ffffff;
+}
+
+.ui-icon {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.btn-cart,
+.btn-theme,
+.btn-secondary,
+.btn-clear-cart,
+#btnPlaceOrder {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+#btnPlaceOrder {
+  width: 100%;
+}
