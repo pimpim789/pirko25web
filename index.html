@@ -6,12 +6,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TechShop — Магазин гаджетів</title>
 
-  <!-- Google Fonts: Inter -->
+  <script>
+    (function () {
+      const savedTheme = localStorage.getItem("techshop_theme");
+      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      if (savedTheme === "dark" || (!savedTheme && prefersDark)) {
+        document.documentElement.classList.add("dark-theme-preload");
+      }
+    })();
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 
-  <!-- Стилі -->
   <link rel="stylesheet" href="assets/CSS/style.css">
 </head>
 
@@ -38,6 +46,11 @@
     </nav>
 
     <div class="user-actions">
+      <button id="themeToggleBtn" class="btn-theme" type="button" aria-label="Перемкнути тему">
+        <span class="theme-icon">🌙</span>
+        <span class="theme-text">Темна тема</span>
+      </button>
+
       <button class="btn btn-cart" type="button" aria-label="Відкрити кошик">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="22" height="22">
           <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z" />
@@ -81,11 +94,11 @@
         </div>
       </div>
 
-      <!-- Зона Drag & Drop -->
+
       <section class="favorites-section" id="favorites-section">
         <h2 class="section-title">Улюблені товари</h2>
         <div class="favorites-zone" id="favoritesZone">
-          <p>Перетягніть сюди товари в Улюблене</p>
+          <p class="empty-fav">Перетягніть сюди товари в Улюблене</p>
         </div>
       </section>
     </section>
@@ -119,7 +132,6 @@
     </form>
   </footer>
 
-  <!-- Модальне вікно кошика та оформлення замовлення -->
   <div class="modal-overlay hidden" id="cartOverlay">
     <div class="modal-window">
       <div class="modal-header">
@@ -132,7 +144,10 @@
       </div>
 
       <div class="modal-footer">
-        <h3>Разом: <span id="cartTotalSum">0</span> $</h3>
+        <div class="cart-summary-bar">
+          <h3>Разом: <span id="cartTotalSum">0</span> $</h3>
+          <button type="button" id="clearCartBtn" class="btn-clear-cart">Очистити кошик</button>
+        </div>
 
         <form id="checkoutOrderForm" novalidate>
           <div class="form-row">
@@ -167,4 +182,4 @@
   <script src="./assets/CSS/js/main.js" type="module"></script>
 </body>
 
-</html>  
+</html>
