@@ -1,129 +1,103 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="uk">
 
 <head>
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Оформлення замовлення — TechShop</title>
 
-    <!-- CSS -->
-    <link rel="stylesheet" href="assets/CSS/style.css">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title> Моє портфоліо </title>
-    <style>
-        html {
-            scroll-behavior: smooth;
-        }
-    </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="assets/css/style.css">
 </head>
 
 <body>
-    <header class="header">
+  <header class="header">
+    <div class="logo">
+      <h1>TechShop</h1>
+    </div>
 
-        <div class="logo">
-            <h1>Портфоліо</h1>
+    <nav class="main-nav">
+      <ul class="nav-list">
+        <li><a href="index.html">Головна</a></li>
+        <li><a href="index.html#catalog">Товари</a></li>
+        <li><a href="index.html#favorites-section">Улюблене</a></li>
+        <li><a href="#footer">Контакти</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <h2 class="section-title">Оформлення замовлення</h2>
+
+    <form class="checkout-form" action="#" method="POST">
+      <fieldset>
+        <legend>1. Особисті дані</legend>
+
+        <div class="form-group">
+          <label for="fullName">ПІБ:</label>
+          <input type="text" id="fullName" name="fullName" minlength="5" placeholder="Іванов Іван Іванович" required>
         </div>
 
-        <nav>
-            <ul class="nav-list">
-                <li><a href="#"> ГОЛОВНА </a></li>
-                <li><a href="#"> ГАЛЕРЕЯ </a></li>
-                <li><a href="#"> КОНТАКТИ </a></li>
-                <li><a href="checkout.html">Форма</a></li>
-            </ul>
-        </nav>
-    </header>
-    <main>
+        <div class="form-group">
+          <label for="email">Email:</label>
+          <input type="email" id="email" name="email" placeholder="name@example.com" required>
+        </div>
 
-        <h2 class="section-title">Зв'язатися зі мною</h2>
+        <div class="form-group">
+          <label for="phone">Телефон:</label>
+          <input type="tel" id="phone" name="phone" pattern="\+?380\d{9}" placeholder="+380991234567" title="Формат: +380XXXXXXXXX" required>
+        </div>
+      </fieldset>
 
-        <form class="checkout-form" action="#" method="POST">
+      <fieldset>
+        <legend>2. Спосіб доставки</legend>
 
-            <fieldset>
-                <legend>Особисті дані</legend>
+        <div class="form-radio">
+          <input type="radio" id="deliveryNova" name="delivery" value="nova_poshta" checked>
+          <label for="deliveryNova">Нова Пошта</label>
+        </div>
 
-                <div class="form-group">
-                    <label for="fullName">Ім'я та прізвище:</label>
-                    <input type="text" id="fullName" name="fullName" required>
-                </div>
+        <div class="form-radio">
+          <input type="radio" id="deliveryCourier" name="delivery" value="courier">
+          <label for="deliveryCourier">Кур'єр за адресою</label>
+        </div>
 
-                <div class="form-group">
-                    <label for="email">Email:</label>
-                    <input type="email" id="email" name="email" required>
-                </div>
+        <div class="form-group">
+          <label for="city">Місто:</label>
+          <select id="city" name="city">
+            <option value="kyiv">Київ</option>
+            <option value="dnipro">Дніпро</option>
+            <option value="lviv">Львів</option>
+            <option value="odesa">Одеса</option>
+          </select>
+        </div>
+      </fieldset>
 
-                <div class="form-group">
-                    <label for="phone">Телефон:</label>
-                    <input type="tel" id="phone" name="phone" pattern="\+380\d{9}" placeholder="+380XXXXXXXXX" required>
-                </div>
+      <fieldset>
+        <legend>3. Коментар та згода</legend>
 
-            </fieldset>
+        <div class="form-group">
+          <label for="comment">Коментар до замовлення:</label>
+          <textarea id="comment" name="comment" rows="4" placeholder="Побажання щодо доставки або промокод..."></textarea>
+        </div>
 
-            <fieldset>
-                <legend>Причина звернення</legend>
+        <label class="form-checkbox">
+          <input type="checkbox" name="terms" required>
+          <span>Я погоджуюсь з правилами магазину</span>
+        </label>
+      </fieldset>
 
-                <div class="form-group">
-                    <label for="topic">Тема:</label>
+      <button type="submit" class="btn">Підтвердити замовлення</button>
+    </form>
+  </main>
 
-                    <select id="topic" name="topic">
-                        <option>Співпраця</option>
-                        <option>Питання по роботах</option>
-                        <option>Інше</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label>
-                        <input type="radio" name="contact" checked>
-                        Email
-                    </label>
-
-                    <label>
-                        <input type="radio" name="contact">
-                        Телефон
-                    </label>
-                </div>
-
-            </fieldset>
-
-            <fieldset>
-
-                <legend>Повідомлення</legend>
-
-                <div class="form-group">
-                    <label for="message">Текст:</label>
-
-                    <textarea id="message" name="message" rows="4"></textarea>
-                </div>
-
-                <label>
-                    <input type="checkbox" required>
-                    Я погоджуюсь на обробку даних
-                </label>
-
-            </fieldset>
-
-            <button type="submit" class="btn">
-                Надіслати
-            </button>
-
-        </form>
-
-    </main>
-    <footer id="footer">
-        <p>FOOTER: &copy; 2026 CS-25 </p>
-        <ul>
-            <li> Phone: +380757010575 </li>
-            <li> Email: pirkosofia@gmail.com </li>
-            <li> Adress: ifols mfjols fj 24</li>
-        </ul>
-        <form action="">
-            <label for="" email> Ваша електронна пошта </label>
-            <input type="email" name="email" id="email" />
-            <input type="button" value="Підписатися" />
-        </form>
-    </footer>
+  <footer id="footer">
+    <p>&copy; 2026 TechShop. Усі права захищено.</p>
+    <p>Контакти: +380 (11) 111 11 11 | support@techshop.ua</p>
+  </footer>
 </body>
 
-</html>
+</html>  
