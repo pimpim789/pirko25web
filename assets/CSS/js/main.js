@@ -81,7 +81,6 @@ const fallbackProducts = [
   }
 ];
 
-// Елементи керування каталогу
 const searchInput = document.getElementById("searchInput");
 const categorySelect = document.getElementById("categorySelect");
 const sortSelect = document.getElementById("sortSelect");
@@ -483,8 +482,13 @@ if (shareLinkBtn) {
 }
 
 // ==========================================
-// 8. КОШИК, "УЛЮБЛЕНЕ", ФОРМА ТА СИНХРОНІЗАЦІЯ (ЛР №14–№16)
+// 8. ІМУТАБЕЛЬНИЙ КОШИК, "УЛЮБЛЕНЕ" ТА СЕРВІС DTO
 // ==========================================
+const orderService = typeof OrderProcessingService === "function"
+  ? new OrderProcessingService()
+  : null;
+const dtoPreviewOutput = document.getElementById("dtoPreviewOutput");
+
 function loadCartFromStorage() {
   const rawData = localStorage.getItem(CART_STORAGE_KEY);
   if (!rawData) return [];
@@ -507,21 +511,37 @@ function saveCartToStorage() {
   }
 }
 
+function toCartItemSnapshot(product) {
+  const { description, rating, ...cleanFields } = product;
+  return {
+    ...cleanFields,
+    quantity: 1
+  };
+}
+
+function updateCartQuantityImmutable(currentCart, productId, delta) {
+  return currentCart
+    .map((item) => {
+      if (item.id !== Number(productId)) {
+        return item;
+      }
+      return {
+        ...item,
+        quantity: item.quantity + delta
+      };
+    })
+    .filter((item) => item.quantity > 0);
+}
+
 function addToCart(productId) {
   const product = allProducts.find((item) => item.id === Number(productId));
   if (!product) return;
 
   const existingCartItem = cart.find((item) => item.id === product.id);
   if (existingCartItem) {
-    existingCartItem.quantity += 1;
+    cart = updateCartQuantityImmutable(cart, product.id, 1);
   } else {
-    cart.push({
-      id: product.id,
-      title: product.title,
-      price: product.price,
-      image: product.image,
-      quantity: 1
-    });
+    cart = [...cart, toCartItemSnapshot(product)];
   }
 
   saveCartToStorage();
@@ -530,14 +550,7 @@ function addToCart(productId) {
 }
 
 function changeCartQuantity(productId, delta) {
-  const itemIndex = cart.findIndex((item) => item.id === Number(productId));
-  if (itemIndex === -1) return;
-
-  cart[itemIndex].quantity += delta;
-  if (cart[itemIndex].quantity <= 0) {
-    cart.splice(itemIndex, 1);
-  }
-
+  cart = updateCartQuantityImmutable(cart, productId, delta);
   saveCartToStorage();
   updateCartSummary();
   renderCartModalItems();
@@ -720,6 +733,9 @@ if (favoritesZone) {
   });
 }
 
+// ==========================================
+// 9. МОДАЛЬНЕ ВІКНО, ЧЕРНЕТКА ТА ОФОРМЛЕННЯ ЗАМОВЛЕННЯ
+// ==========================================
 const cartButton = document.querySelector(".btn-cart");
 const cartOverlay = document.getElementById("cartOverlay");
 const closeBtn = document.getElementById("closeCartBtn");
@@ -760,10 +776,14 @@ function saveOrderFormDraft() {
   if (!orderForm) return;
 
   const draftData = {
-    clientName: document.getElementById("clientName")?.value || "",
-    clientPhone: document.getElementById("clientPhone")?.value || "",
-    clientEmail: document.getElementById("clientEmail")?.value || "",
-    orderPromo: document.getElementById("orderPromo")?.value || ""
+    client_name: document.getElementById("clientName")?.value || "",
+    client_phone: document.getElementById("clientPhone")?.value || "",
+    client_email: document.getElementById("clientEmail")?.value || "",
+    delivery_city: document.getElementById("deliveryCity")?.value || "",
+    delivery_branch: document.getElementById("deliveryBranch")?.value || "",
+    payment_type: document.getElementById("paymentType")?.value || "card_online",
+    order_comment: document.getElementById("orderComment")?.value || "",
+    promo_code: document.getElementById("orderPromo")?.value || ""
   };
 
   sessionStorage.setItem(DRAFT_ORDER_KEY, JSON.stringify(draftData));
@@ -775,38 +795,17 @@ function restoreOrderFormDraft() {
 
   try {
     const draft = JSON.parse(rawDraft);
-    if (draft.clientName) document.getElementById("clientName").value = draft.clientName;
-    if (draft.clientPhone) document.getElementById("clientPhone").value = draft.clientPhone;
-    if (draft.clientEmail) document.getElementById("clientEmail").value = draft.clientEmail;
-    if (draft.orderPromo) document.getElementById("orderPromo").value = draft.orderPromo;
+    if (draft.client_name) document.getElementById("clientName").value = draft.client_name;
+    if (draft.client_phone) document.getElementById("clientPhone").value = draft.client_phone;
+    if (draft.client_email) document.getElementById("clientEmail").value = draft.client_email;
+    if (draft.delivery_city) document.getElementById("deliveryCity").value = draft.delivery_city;
+    if (draft.delivery_branch) document.getElementById("deliveryBranch").value = draft.delivery_branch;
+    if (draft.payment_type) document.getElementById("paymentType").value = draft.payment_type;
+    if (draft.order_comment) document.getElementById("orderComment").value = draft.order_comment;
+    if (draft.promo_code) document.getElementById("orderPromo").value = draft.promo_code;
   } catch (error) {
     console.error("Помилка відновлення чернетки замовлення:", error);
   }
-}
-
-if (orderForm) {
-  orderForm.addEventListener("input", saveOrderFormDraft);
-
-  orderForm.addEventListener("submit", (event) => {
-    event.preventDefault();
-
-    const formData = new FormData(orderForm);
-    const rawName = String(formData.get("clientName") || "");
-    const rawPhone = String(formData.get("clientPhone") || "");
-    const rawEmail = String(formData.get("clientEmail") || "");
-    const rawPromo = String(formData.get("orderPromo") || "");
-
-    const cleanName = rawName.trim().replace(/\s+/g, " ");
-    const cleanPhone = rawPhone.replaceAll(/[\s\(\)\-]/g, "");
-    const cleanEmail = rawEmail.trim().toLowerCase();
-    const cleanPromo = rawPromo.trim().toUpperCase();
-
-    if (!validateCheckoutForm(cleanName, cleanPhone, cleanEmail)) {
-      return;
-    }
-
-    completeCheckoutProcess(cleanName, cleanPhone, cleanEmail, cleanPromo);
-  });
 }
 
 function validateCheckoutForm(name, phone, email) {
@@ -847,41 +846,68 @@ function validateCheckoutForm(name, phone, email) {
   return isValid;
 }
 
-function completeCheckoutProcess(name, phone, email, promo) {
-  if (cart.length === 0) {
-    alert("Ваш кошик порожній! Спочатку додайте товари до кошика.");
-    return;
-  }
+if (orderForm) {
+  orderForm.addEventListener("input", saveOrderFormDraft);
 
-  const subtotal = calculateTotal();
-  const discountPercent = promo === "SALE10" ? 10 : 0;
-  const discountAmount = Number((subtotal * (discountPercent / 100)).toFixed(2));
-  const finalAmount = Math.max(0, Number((subtotal - discountAmount).toFixed(2)));
+  orderForm.addEventListener("submit", (event) => {
+    event.preventDefault();
 
-  const orderData = {
-    customer: { name, phone, email },
-    items: cart.map((item) => ({
-      id: item.id,
-      title: item.title,
-      quantity: item.quantity,
-      price: item.price,
-      cost: Number((item.price * item.quantity).toFixed(2))
-    })),
-    promoCode: promo || null,
-    discountAmount,
-    totalToPay: finalAmount,
-    createdAt: new Date().toISOString()
-  };
+    const formDataEntries = Object.fromEntries(new FormData(orderForm).entries());
+    const cleanName = String(formDataEntries.client_name || "").trim().replace(/\s+/g, " ");
+    const cleanPhone = String(formDataEntries.client_phone || "").replaceAll(/[\s\(\)\-]/g, "");
+    const cleanEmail = String(formDataEntries.client_email || "").trim().toLowerCase();
 
-  console.log("Замовлення сформовано (JSON Payload):", orderData);
-  alert(`Дякуємо, ${name}! Замовлення на суму ${finalAmount} $ успішно прийнято.`);
+    if (!validateCheckoutForm(cleanName, cleanPhone, cleanEmail)) {
+      return;
+    }
 
-  clearCart();
-  sessionStorage.removeItem(DRAFT_ORDER_KEY);
-  orderForm.reset();
-  closeCartModal();
+    if (!orderService) {
+      console.error("OrderProcessingService не підключено");
+      return;
+    }
+
+    try {
+      const orderDTO = orderService.buildOrderDTO(formDataEntries, cart);
+      const requestConfig = orderService.prepareRequestPayload(orderDTO);
+      const formattedJson = JSON.stringify(orderDTO, null, 2);
+
+      console.log("ЛР №18 — Заморожений DTO:", orderDTO);
+      console.log("ЛР №18 — Payload для fetch():", requestConfig);
+
+      if (dtoPreviewOutput) {
+        dtoPreviewOutput.textContent = formattedJson;
+      }
+
+      const mockServerResponse = {
+        success: true,
+        status: 201,
+        data: {
+          order_id: `ORD-${Date.now()}`,
+          created_at: new Date().toISOString()
+        }
+      };
+
+      const result = orderService.parseServerResponse(mockServerResponse);
+
+      if (result.success) {
+        alert(result.confirmationMessage);
+        clearCart();
+        sessionStorage.removeItem(DRAFT_ORDER_KEY);
+        orderForm.reset();
+        closeCartModal();
+      } else {
+        alert(result.error);
+      }
+    } catch (error) {
+      console.error("Помилка підготовки замовлення:", error.message);
+      alert(error.message);
+    }
+  });
 }
 
+// ==========================================
+// 10. МІЖВКЛАДОЧНА СИНХРОНІЗАЦІЯ ТА СТАРТ
+// ==========================================
 window.addEventListener("storage", (event) => {
   if (event.key === CART_STORAGE_KEY) {
     cart = loadCartFromStorage();

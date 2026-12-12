@@ -79,7 +79,7 @@
     <section class="products-content" id="catalog">
       <h2 class="section-title">Популярні товари</h2>
 
-      <!-- ЛР №17: Панель керування каталогом -->
+      <!-- Панель керування каталогом (ЛР №17) -->
       <section class="catalog-toolbar" aria-label="Фільтри каталогу">
         <input
           type="search"
@@ -106,10 +106,8 @@
         <button type="button" id="shareLinkBtn" class="btn-secondary">🔗 Поділитися</button>
       </section>
 
-      <!-- Інформаційний рядок: "Показано 1–6 з 20 товарів" -->
       <p id="catalogInfo" class="catalog-info" aria-live="polite"></p>
 
-      <!-- Динамічна сітка товарів + спінер -->
       <div class="products-grid">
         <div class="loader-container" id="loader">
           <div class="spinner"></div>
@@ -117,10 +115,8 @@
         </div>
       </div>
 
-      <!-- Контейнер посторінкової навігації -->
       <nav id="pagination" class="pagination" aria-label="Сторінки каталогу"></nav>
 
-      <!-- Зона Drag & Drop -->
       <section class="favorites-section" id="favorites-section">
         <h2 class="section-title">Улюблені товари</h2>
         <div class="favorites-zone" id="favoritesZone">
@@ -158,7 +154,7 @@
     </form>
   </footer>
 
-  <!-- Модальне вікно кошика та оформлення замовлення -->
+  <!-- Модальне вікно кошика та оформлення замовлення (ЛР №15–№18) -->
   <div class="modal-overlay hidden" id="cartOverlay">
     <div class="modal-window">
       <div class="modal-header">
@@ -179,34 +175,65 @@
         <form id="checkoutOrderForm" novalidate>
           <div class="form-row">
             <label for="clientName">ПІБ покупця:</label>
-            <input type="text" id="clientName" name="clientName" placeholder="Коваленко Олександр Сергійович" required>
+            <input type="text" id="clientName" name="client_name" placeholder="Коваленко Олександр Сергійович" required>
             <span class="input-error" id="nameError"></span>
           </div>
 
           <div class="form-row">
             <label for="clientPhone">Номер телефону (+380...):</label>
-            <input type="tel" id="clientPhone" name="clientPhone" placeholder="+380971234567" required>
+            <input type="tel" id="clientPhone" name="client_phone" placeholder="+380971234567" required>
             <span class="input-error" id="phoneError"></span>
           </div>
 
           <div class="form-row">
             <label for="clientEmail">Електронна пошта:</label>
-            <input type="email" id="clientEmail" name="clientEmail" placeholder="olexandr@example.com" required>
+            <input type="email" id="clientEmail" name="client_email" placeholder="olexandr@example.com" required>
             <span class="input-error" id="emailError"></span>
           </div>
 
           <div class="form-row">
+            <label for="deliveryCity">Місто доставки:</label>
+            <input type="text" id="deliveryCity" name="delivery_city" placeholder="Київ">
+          </div>
+
+          <div class="form-row">
+            <label for="deliveryBranch">Номер відділення:</label>
+            <input type="number" id="deliveryBranch" name="delivery_branch" min="1" placeholder="12">
+          </div>
+
+          <div class="form-row">
+            <label for="paymentType">Спосіб оплати:</label>
+            <select id="paymentType" name="payment_type">
+              <option value="card_online">Карткою онлайн</option>
+              <option value="cash_on_delivery">Оплата при отриманні</option>
+              <option value="apple_pay">Apple Pay</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <label for="orderComment">Коментар до замовлення:</label>
+            <textarea id="orderComment" name="order_comment" rows="2" placeholder="Необов'язково"></textarea>
+          </div>
+
+          <div class="form-row">
             <label for="orderPromo">Промокод (якщо є):</label>
-            <input type="text" id="orderPromo" name="orderPromo" placeholder="Введіть SALE10 для знижки 10%">
+            <input type="text" id="orderPromo" name="promo_code" placeholder="Введіть SALE10 для знижки 10%">
           </div>
 
           <button type="submit" id="btnPlaceOrder">Підтвердити замовлення</button>
         </form>
+
+        <details class="dto-preview-box" open>
+          <summary>Попередній перегляд DTO для бекенда (JSON)</summary>
+          <pre id="dtoPreviewOutput" class="dto-preview-code">Оформіть замовлення, щоб побачити DTO...</pre>
+        </details>
       </div>
     </div>
   </div>
 
-  <script src="./assets/CSS/js/main.js" type="module"></script>
+  <!-- Зверни увагу: для ЛР №18 підключаємо без type="module", щоб глобальні класи/функції бачилися між файлами -->
+  <script src="assets/CSS/js/orderService.js"></script>
+  <script src="assets/CSS/js/main.js"></script>
 </body>
 
 </html>

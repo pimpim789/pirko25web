@@ -729,7 +729,7 @@ footer p {
   margin-bottom: 6px;
 }
 
-/* ===== ЛР №17: пагінація ===== */
+
 .pagination {
   display: flex;
   justify-content: center;
@@ -769,4 +769,41 @@ footer p {
 .page-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+/* ===== ЛР №18: поля форми та попередній перегляд DTO ===== */
+.form-row textarea,
+.form-row select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background-color: var(--bg-primary);
+  color: var(--text-main);
+  font-family: inherit;
+}
+
+.dto-preview-box {
+  margin-top: 16px;
+  padding: 10px 12px;
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+}
+
+.dto-preview-box summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.dto-preview-code {
+  margin: 10px 0 0;
+  max-height: 220px;
+  overflow: auto;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-main);
+  white-space: pre-wrap;
+  word-break: break-word;
 }
