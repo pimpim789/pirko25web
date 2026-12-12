@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TechShop — Магазин гаджетів</title>
 
+  <!-- Анти-FOUC з ЛР №16 -->
   <script>
     (function () {
       const savedTheme = localStorage.getItem("techshop_theme");
@@ -16,10 +17,12 @@
     })();
   </script>
 
+  <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 
+  <!-- Стилі -->
   <link rel="stylesheet" href="assets/CSS/style.css">
 </head>
 
@@ -41,7 +44,6 @@
         <li><a href="#catalog">Товари</a></li>
         <li><a href="#favorites-section">Улюблене</a></li>
         <li><a href="#footer">Контакти</a></li>
-        <li><a href="checkout.html">Оформлення</a></li>
       </ul>
     </nav>
 
@@ -68,23 +70,44 @@
 
   <main class="page-layout">
     <aside class="sidebar">
-      <h3>Фільтри</h3>
-      <ul>
-        <li><label><input type="checkbox" value="electronics"> Електроніка</label></li>
-        <li><label><input type="checkbox" value="jewelery"> Аксесуари</label></li>
-        <li><label><input type="checkbox" value="men's clothing"> Чоловічий одяг</label></li>
-        <li><label><input type="checkbox" value="women's clothing"> Жіночий одяг</label></li>
-      </ul>
+      <h3>Швидкі категорії</h3>
+      <p style="font-size: 0.9rem; color: var(--text-muted);">
+        Обирайте категорію, сортування та сторінку у панелі керування каталогом — стан автоматично зберігається в адресному рядку.
+      </p>
     </aside>
 
     <section class="products-content" id="catalog">
       <h2 class="section-title">Популярні товари</h2>
 
-      <!-- Живий пошук -->
-      <div class="search-bar">
-        <input type="text" id="searchInput" placeholder="Почніть вводити назву товару...">
-        <span id="searchResultCount"></span>
-      </div>
+      <!-- ЛР №17: Панель керування каталогом -->
+      <section class="catalog-toolbar" aria-label="Фільтри каталогу">
+        <input
+          type="search"
+          id="searchInput"
+          class="toolbar-control"
+          placeholder="Пошук за назвою товару..."
+          maxlength="50"
+          autocomplete="off"
+        >
+
+        <select id="categorySelect" class="toolbar-control" aria-label="Категорія">
+          <option value="all">Усі категорії</option>
+        </select>
+
+        <select id="sortSelect" class="toolbar-control" aria-label="Сортування">
+          <option value="default">За замовчуванням</option>
+          <option value="price_asc">Ціна: від дешевих до дорогих</option>
+          <option value="price_desc">Ціна: від дорогих до дешевих</option>
+          <option value="title_asc">Назва: А → Я</option>
+          <option value="rating_desc">Рейтинг: найкращі спочатку</option>
+        </select>
+
+        <button type="button" id="resetFiltersBtn" class="btn-secondary">Скинути</button>
+        <button type="button" id="shareLinkBtn" class="btn-secondary">🔗 Поділитися</button>
+      </section>
+
+      <!-- Інформаційний рядок: "Показано 1–6 з 20 товарів" -->
+      <p id="catalogInfo" class="catalog-info" aria-live="polite"></p>
 
       <!-- Динамічна сітка товарів + спінер -->
       <div class="products-grid">
@@ -94,7 +117,10 @@
         </div>
       </div>
 
+      <!-- Контейнер посторінкової навігації -->
+      <nav id="pagination" class="pagination" aria-label="Сторінки каталогу"></nav>
 
+      <!-- Зона Drag & Drop -->
       <section class="favorites-section" id="favorites-section">
         <h2 class="section-title">Улюблені товари</h2>
         <div class="favorites-zone" id="favoritesZone">
@@ -132,6 +158,7 @@
     </form>
   </footer>
 
+  <!-- Модальне вікно кошика та оформлення замовлення -->
   <div class="modal-overlay hidden" id="cartOverlay">
     <div class="modal-window">
       <div class="modal-header">
